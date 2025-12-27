@@ -1,0 +1,7 @@
+bcryptjs - for encryption
+dotenv - to access .env file throught the code
+express - backend framework
+jsonwebtoken for frontend and backend
+mongoose - for mongodb atlas
+nodemailer - for mailing
+nodemon - it restart server with updated code on every save.
