@@ -30,7 +30,7 @@ export const register = async (req, res) => {
         newUser.token = token;
 
         // await newUser.save()
-        return res.status(500).json({
+        return res.status(201).json({
             success: true,
             message: 'User Registered',
             user: newUser
@@ -43,11 +43,57 @@ export const register = async (req, res) => {
     }
 }
 
+export const verifyLink = async (req, res) => {
+    try {
+        const token = req.params.id;
+        if(!token){
+            return res.status(400).json({
+                success: false,
+                message: 'Authorisation token is missing or invalid'
+            });
+        }
+        let decoded;
+        try {
+            decoded = jwt.verify(token, process.env.SECRET_KEY);
+        } catch (error) {
+            if (error.name === "TokenExpiredError") {
+                return res.status(400).json({
+                    success: false,
+                    message: "Token expired"
+                });
+            }
+            return res.status(400).json({
+                success: false,
+                message: "Token Verification Failed"
+            });
+        }
+        const user = await User.findById(decoded.id);
+        if (!user) {
+            return res.status(400).json({
+                success: false,
+                messsage: "User not Found"
+            });
+        }
+        user.token = null;
+        user.isVerified = true;
+        await user.save();
+        return res.status(200).json({
+            success:true,
+            message:"Email Verified."
+        })
+    } catch (error) {
+       return res.status(500).json({
+            success:false,
+            message:error.message
+        });
+    }
+}
+
 export const verify = async (req, res) => {
     try {
-        const authHeader = req.headers.authorisation // to get request header for authorisation
+        const authHeader = req.headers.authorization // to get request header for authorisation
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            res.status(400).json({
+            return res.status(400).json({
                 success: false,
                 message: 'Authorisation token is missing or invalid'
             })
@@ -83,11 +129,29 @@ export const verify = async (req, res) => {
         return res.status(200).json({
             success:true,
             message:"Email Verified."
-        })
+        });
     } catch (error) {
         return res.status(500).json({
             success:false,
             message:error.message
+        });
+    }
+}
+
+export const login = async (req,res) => {
+    try {
+        const {email,password} = req.body;
+        if(!email||!password){
+            return res.status(400).json({
+                success:false,
+                message:'All Field required'
+            });
+        }
+        
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            message:error.message,
         })
     }
 }
